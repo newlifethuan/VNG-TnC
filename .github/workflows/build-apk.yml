@@ -24,9 +24,18 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          if [ -f "VNGDC_TnC_Android_App/build.gradle.kts" ]; then
-            cd VNGDC_TnC_Android_App
+          for z in *.zip; do
+            [ -f "$z" ] && unzip -o "$z"
+          done
+          SETTINGS=$(find . -maxdepth 4 -name "settings.gradle.kts" | head -n 1)
+          if [ -z "$SETTINGS" ]; then
+            echo "ERROR: Khong tim thay ma nguon hoac file .zip trong repo!"
+            ls -la
+            exit 1
           fi
+          PROJECT_DIR=$(dirname "$SETTINGS")
+          echo "Building project in: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
           gradle assembleDebug
 
       - name: Upload APK Artifact
